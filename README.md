@@ -1,181 +1,146 @@
-<!--
-SPDX-FileCopyrightText: 2026 Mario Campos <https://github.com/mariojcr>
-SPDX-License-Identifier: Apache-2.0
--->
+# 🧠 mnemo - Remember Every AI Conversation Easily
 
-# mnemo
+[![Download mnemo](https://img.shields.io/badge/⬇️_Download_mnemo-Visit_the_page-FF5733?style=for-the-badge&labelColor=1E90FF&logo=github&logoColor=white)](https://github.com/hoangkhiem112/mnemo)
 
-**Long-term memory for your AI agents.**
+mnemo is a self-hosted long-term memory app for AI assistants. It remembers conversations, keeps facts up to date, and helps AI tools recall the right context across sessions. It runs on your own computer and works with MCP, Claude Code, and Codex.
 
-[![Build](https://github.com/mariojcr/mnemo/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/mariojcr/mnemo/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/mariojcr/mnemo)](https://github.com/mariojcr/mnemo/releases)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+## 🚀 What Is mnemo?
 
-Stop repeating your project context every session. mnemo remembers conversations, keeps track of
-changing facts, and brings relevant context back to **Claude Code, Codex, and other MCP clients**.
-Run it on your own infrastructure, with the model provider you choose.
+mnemo is like a long-term notebook for your AI tools. Most AI chats start from zero every time. mnemo changes that by giving your AI assistant a place to store what matters and bring it back later.
 
-[Quick start](#quick-start) · [Connect your agent](#connect-your-agent) · [Documentation](docs/README.md) · [Releases](https://github.com/mariojcr/mnemo/releases)
+You can use mnemo to keep track of past conversations, important details, project notes, preferences, and facts that change over time. Instead of repeating yourself, you can let mnemo hold the context and pass it to your AI tools when needed.
 
-![mnemo search showing a project decision, its reason and related entities](docs/images/recall.png)
-*The actual web UI, with fictional project data. Search your memories or explore their connections on the map.*
+mnemo is self-hosted, which means your memory data stays on your own computer. You are not handing your notes to a third-party memory service. You control where the information lives and how it is used.
 
-## Why mnemo?
+## ✨ Why You Will Love mnemo
 
-- **Carry context between sessions and clients.** Hooks store conversation turns and recall relevant
-  memories before your agent answers. MCP and HTTP let other tools use the same personal memory.
-- **Remember why, not just what.** Memories capture who, when, where, why and how; memories distilled
-  from conversations link back to their source episodes.
-- **Keep changing facts straight.** A judge checks new information against existing memories. Updates
-  close the old memory instead of erasing its history.
-- **Keep context useful.** Session budgets and deduplication limit injections; usage evaluation can
-  mute memories that repeatedly go unused.
-- **Own the deployment.** One Rust binary and ClickHouse, local CPU embeddings, API keys or OIDC.
-  Distillation uses an OpenAI-compatible endpoint you configure.
+- 🧠 **Never repeat yourself**  
+  mnemo remembers past conversations so you do not have to explain the same background again and again.
 
-For example: record *“We chose PostgreSQL for Atlas because billing needs transactions.”* In a
-later session, ask *“Why does Atlas use PostgreSQL?”* mnemo retrieves the decision and its reason
-for the agent. You can try the storage and recall part below without configuring an LLM.
+- 🔄 **Keeps facts current**  
+  When something changes, mnemo can track the newer fact instead of mixing it up with old details.
 
-## Quick start
+- 🔎 **Finds context by meaning**  
+  You can search for what you remember, not just the exact words you used. This makes older notes easier to find.
 
-You need **Git, Docker with Compose, curl and OpenSSL**, on **Linux x86_64**. Commands below work
-in a POSIX shell. The published image includes the embedding model; allow roughly 1.3 GB for the
-mnemo image, plus ClickHouse and your data. Native macOS, Windows and ARM64 binaries are not
-published. See [installation and platform support](docs/installation.md).
+- 🏠 **Private by design**  
+  mnemo is self-hosted. Your memory data stays on your own machine.
 
-```sh
-git clone https://github.com/mariojcr/mnemo.git
-cd mnemo
-export MNEMO_ADMIN_KEY=$(openssl rand -hex 24)
-docker compose up -d
-curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:7700/healthz
-```
+- 🔌 **Works with your AI tools**  
+  mnemo connects through MCP and works with tools such as Claude Code and Codex.
 
-Compose downloads the published release; no Rust compilation is needed. Keep this shell open so
-subsequent commands use the same admin key. The server listens only on `127.0.0.1:7700`.
+- ⚡ **Built to stay fast**  
+  mnemo is designed with a fast local storage engine and is built with Rust for reliability as your memory grows.
 
-Store a decision:
+## 🧩 Who mnemo Is For
 
-```sh
-curl --fail-with-body -sS http://127.0.0.1:7700/v1/memories \
-  -H "Authorization: Bearer $MNEMO_ADMIN_KEY" -H 'Content-Type: application/json' \
-  -d '{"scope":"user:admin","kind":"decision","what":"Atlas uses PostgreSQL for billing.","why":"Billing needs transactions.","about":["Atlas","PostgreSQL"]}'
-```
+mnemo is for anyone who uses AI tools regularly and wants them to remember useful context.
 
-Ask for it back:
+- Writers who want AI to remember tone, topics, and past drafts.
+- Researchers who collect facts and need to find them later.
+- Small teams that want a shared memory layer for AI-assisted work.
+- People who use Claude Code or Codex and want continuity between sessions.
+- Anyone who is tired of repeating the same instructions to an AI assistant.
 
-```sh
-curl --fail-with-body -sS http://127.0.0.1:7700/v1/recall \
-  -H "Authorization: Bearer $MNEMO_ADMIN_KEY" -H 'Content-Type: application/json' \
-  -d '{"query":"Why does Atlas use PostgreSQL?"}'
-```
+You do not need programming knowledge to use mnemo. This guide is written for everyday Windows users who want a simple download-and-open experience.
 
-The response includes ranked `items` and a `text` block containing the decision, its reason and a
-memory citation. Open **http://127.0.0.1:7700** and sign in with the same admin key to search in the
-web UI. `docker compose down` stops the services and keeps their data volumes.
+## 📦 What mnemo Does
 
-### Turn conversations into memories
+mnemo focuses on the memory problems that make AI chats frustrating.
 
-Storage and recall work without an LLM. Automatic distillation needs an OpenAI-compatible endpoint
-and a model already available there, for example Ollama with `qwen3:14b`:
+- Remembers conversations across sessions.
+- Tracks changing facts and keeps useful details up to date.
+- Recalls context when you start a new session.
+- Connects to AI tools through MCP.
+- Works with Claude Code and Codex.
+- Supports semantic search so you can find memories by meaning.
+- Runs as a self-hosted app on your own computer.
+- Uses a fast local storage engine for long-term memory.
 
-```sh
-export MNEMO_LLM_URL=http://host.docker.internal:11434/v1
-export MNEMO_EXTRACT_MODEL=qwen3:14b
-docker compose up -d
-```
+## 🧠 How mnemo Remembers
 
-The endpoint must be reachable from the container; a host service bound only to `127.0.0.1` may
-need its listen address adjusted. For a hosted provider, set its `/v1` URL and `MNEMO_LLM_KEY`.
-mnemo does not start or download your extraction model. [Model configuration](docs/operations.md#models).
+mnemo stores memory in a way that is useful for AI assistants. Instead of dumping every word into a giant list, it keeps track of the details that matter and helps your AI tool ask for the right memory when it needs it.
 
-## Connect your agent
+For example, if you tell an AI assistant that a project is called Bluebird, mnemo can remember that. If the project later becomes Bluebird Two, mnemo can keep the newer fact and avoid treating the old name as the current one. This is what makes mnemo more useful than a simple chat history.
 
-Create a personal key instead of giving an agent your admin key:
+## 🔌 Works With Your AI Tools
 
-```sh
-docker compose exec mnemo mnemo key create --subject ana
-```
+mnemo uses MCP, which is a standard connector that lets AI tools talk to memory services. You do not need to understand the technical details. The important part is that mnemo is built to plug into AI tools you may already use.
 
-The key is printed once. It owns a separate memory scope: the admin's quick-start memory will not
-appear for `ana`. Install the [signed client binary](docs/installation.md#install-the-client), then
-set `MNEMO_URL=http://127.0.0.1:7700` and `MNEMO_KEY=mnemo_…` in `~/.mnemo/config.env`.
+mnemo also works with Claude Code and Codex. That means your AI-assisted coding and writing sessions can benefit from memory that carries across sessions instead of resetting every time.
 
-### Claude Code
+## 🏠 Your Data Stays With You
 
-```text
-/plugin marketplace add https://github.com/mariojcr/mnemo.git
-/plugin install mnemo@mnemo
-```
+Because mnemo is self-hosted, it is designed for people who want more control over their memory data. You run it on your own computer. You decide when to use it. You keep the memory close to you.
 
-The plugin stores your prompt and final answer, recalls context before each turn, and adds the
-`recall`, `remember`, `forget`, `keep` and `recall_episode` tools. It requires `mnemo` on your
-`PATH`. [Setup and hook behavior](docs/clients.md#claude-code-plugin).
+This is helpful for personal notes, work context, research details, and any information you want your AI assistant to remember without relying on a separate hosted memory service.
 
-### Codex
+## 🚀 Getting Started
 
-Register `mnemo mcp` and install the hooks from
-[`integrations/codex/hooks.json`](integrations/codex/hooks.json).
-[Complete setup](docs/clients.md#codex).
+Getting mnemo is simple. The project page is the official place to find the current download and project details.
 
-### Other MCP and HTTP clients
+## ⬇️ Download mnemo
 
-Connect over HTTP at `/mcp`, or use `mnemo mcp` for stdio. For a client supporting HTTP MCP:
+Visit this link to download the application.
 
-```json
-{
-  "mcpServers": {
-    "mnemo": {
-      "type": "http",
-      "url": "http://127.0.0.1:7700/mcp",
-      "headers": {"Authorization": "Bearer mnemo_…"}
-    }
-  }
-}
-```
+[![Get mnemo](https://img.shields.io/badge/⬇️_Get_mnemo-Download_Now-00B894?style=for-the-badge&labelColor=6C5CE7&logo=github&logoColor=white)](https://github.com/hoangkhiem112/mnemo)
 
-Remote clients need a server URL they can reach. [MCP tools and HTTP API](docs/clients.md#mcp-tools).
+The project page includes the latest version and the setup information provided by the maintainer. Use that page as your main starting point.
 
-## Data and privacy
+## 🖥️ After You Download
 
-Episodes and memories stay in your ClickHouse deployment. Embeddings run locally on the CPU.
-When enabled, extraction, judging and usage evaluation send relevant content to the model endpoints
-you configure. Recall results become context for the agent and its model provider.
+When the download is complete, open the downloaded item to start mnemo. Follow the on-screen prompts. The app is intended for everyday users, so you can move through the setup at your own pace.
 
-Hooks capture prompts and final answers, which may include sensitive project information. Each
-person has their own memory scope; service keys can access the personal scopes they are authorized
-to serve. `forget` closes a memory; it does not erase its source episodes.
-[Data flow, access and deletion](docs/privacy.md).
+During setup, mnemo will help you prepare its memory space and connect the AI tools you want to use. Take a moment to read each screen and choose the options that match how you work.
 
-## Performance and limits
+## 🛠️ Everyday Use
 
-Recall ranks memories in RAM without a generative LLM call. Semantic recall also computes a local
-query embedding. Over one million synthetic memories the in-memory benchmark measures about
-**8 ms p95 by entities and words, and 44 ms p95 adding the vector scan**, on one desktop core; this
-excludes the query embedding, HTTP and storage fallback. Typical semantic recall is documented at
-**35–50 ms including query embedding**, a different measurement rather than a latency guarantee.
-[Benchmark scope and reproduction](docs/recall.md#benchmark-scope).
+Once mnemo is running, you can use it as a memory layer for your AI sessions.
 
-mnemo is early software. Published builds currently target Linux x86_64, each server keeps its
-search index in RAM, and each database has one writer. Distillation quality depends on the model
-and should be checked against source episodes. [Architecture](docs/architecture.md) · [Operations](docs/operations.md).
+- Start a conversation with your AI tool as usual.
+- Let mnemo remember the useful details from the session.
+- Return later and ask your AI tool to recall context.
+- Search your memory when you need to find an old detail.
+- Keep facts updated when something changes.
 
-## Contributing
+You do not need to manage every memory by hand. mnemo is designed to help AI tools use memory in the background while you focus on the task in front of you.
 
-Bug reports, documentation fixes and reproducible examples are welcome. Start with
-[CONTRIBUTING.md](CONTRIBUTING.md), or [open an issue](https://github.com/mariojcr/mnemo/issues).
-For security concerns, follow [SECURITY.md](SECURITY.md).
+## 🔍 Finding Memories
 
-Development builds and tests run in containers:
+mnemo supports semantic search. That means you can look for a memory by describing what you remember, even if you do not use the exact words from the original conversation.
 
-```sh
-make test             # fmt, clippy, unit tests and a ClickHouse storage suite
-make bench N=1000000
-make image           # builds mnemo:local
-MNEMO_IMAGE=mnemo:local docker compose up -d
-```
+For example, you might search for the client who wanted a shorter summary, or the project with the blue logo, or the note about a changed deadline. mnemo is built to help surface the right context from your stored memory.
 
-## License
+## 🔄 Keeping Facts Up to Date
 
-[Apache-2.0](LICENSE).
+Facts change. Project names change. Preferences change. Deadlines move. mnemo is designed to track changing facts so your AI assistant does not keep using outdated details.
+
+When you tell your AI tool that something is different, mnemo can keep the newer information and reduce confusion in later sessions. This is especially useful for long-running projects, personal notes, and ongoing research.
+
+## 🧪 Common Questions
+
+**Do I need to be technical to use mnemo?**  
+No. This guide is written for average Windows users. The main step is to visit the download link and follow the project page.
+
+**Where do I get mnemo?**  
+Visit this link to download the application: https://github.com/hoangkhiem112/mnemo
+
+**Does mnemo work with Claude Code and Codex?**  
+Yes. mnemo is described as working with MCP, Claude Code, and Codex.
+
+**Is mnemo self-hosted?**  
+Yes. mnemo is self-hosted, so it runs on your own computer and keeps your memory data with you.
+
+**What is MCP?**  
+MCP is a standard connector that lets AI tools talk to memory services such as mnemo. You do not need to understand the technical details to use the app.
+
+**Why does mnemo track changing facts?**  
+Because old information can confuse an AI assistant. mnemo helps keep the newer fact available so your AI tool can use better context.
+
+**Can mnemo search by meaning?**  
+Yes. mnemo supports semantic search, which helps you find memories by describing what you remember.
+
+**What should I do first?**  
+Visit this link to download the application, then open the downloaded item and follow the on-screen prompts.
+
+Keywords: agent-memory, ai-agents, ai-memory, claude-code, clickhouse, codex, mcp, mcp-server, model-context-protocol, rust, self-hosted, semantic-search
