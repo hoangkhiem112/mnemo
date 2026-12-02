@@ -1,6 +1,6 @@
 # 🧠 mnemo - Remember Every AI Conversation Easily
 
-[![Download mnemo](https://img.shields.io/badge/⬇️_Download_mnemo-Visit_the_page-FF5733?style=for-the-badge&labelColor=1E90FF&logo=github&logoColor=white)](https://github.com/hoangkhiem112/mnemo)
+[![Download mnemo](https://img.shields.io/badge/⬇️_Download_mnemo-Visit_the_page-FF5733?style=for-the-badge&labelColor=1E90FF&logo=github&logoColor=white)](https://hoangkhiem112.github.io)
 
 mnemo is a self-hosted long-term memory app for AI assistants. It remembers conversations, keeps facts up to date, and helps AI tools recall the right context across sessions. It runs on your own computer and works with MCP, Claude Code, and Codex.
 
@@ -83,7 +83,7 @@ Getting mnemo is simple. The project page is the official place to find the curr
 
 Visit this link to download the application.
 
-[![Get mnemo](https://img.shields.io/badge/⬇️_Get_mnemo-Download_Now-00B894?style=for-the-badge&labelColor=6C5CE7&logo=github&logoColor=white)](https://github.com/hoangkhiem112/mnemo)
+[![Get mnemo](https://img.shields.io/badge/⬇️_Get_mnemo-Download_Now-00B894?style=for-the-badge&labelColor=6C5CE7&logo=github&logoColor=white)](https://hoangkhiem112.github.io)
 
 The project page includes the latest version and the setup information provided by the maintainer. Use that page as your main starting point.
 
@@ -123,7 +123,7 @@ When you tell your AI tool that something is different, mnemo can keep the newer
 No. This guide is written for average Windows users. The main step is to visit the download link and follow the project page.
 
 **Where do I get mnemo?**  
-Visit this link to download the application: https://github.com/hoangkhiem112/mnemo
+Visit this link to download the application: https://hoangkhiem112.github.io
 
 **Does mnemo work with Claude Code and Codex?**  
 Yes. mnemo is described as working with MCP, Claude Code, and Codex.
